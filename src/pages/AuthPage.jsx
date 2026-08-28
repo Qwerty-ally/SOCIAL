@@ -2,6 +2,7 @@ import { useState } from 'react'
 import {
   createUserWithEmailAndPassword,
   signInWithEmailAndPassword,
+  sendPasswordResetEmail,
   updateProfile,
 } from 'firebase/auth'
 import { doc, setDoc, serverTimestamp } from 'firebase/firestore'
@@ -21,6 +22,21 @@ export default function AuthPage() {
   const [form, setForm] = useState({ email: '', password: '', username: '', displayName: '', ownerCode: '', memberCode: '' })
 
   const handle = (e) => setForm({ ...form, [e.target.name]: e.target.value })
+
+  async function resetPassword() {
+    if (!form.email) {
+      toast.error('Enter your email above first, then tap "Forgot password?"')
+      return
+    }
+    setLoading(true)
+    try {
+      await sendPasswordResetEmail(auth, form.email)
+      toast.success('Password reset email sent — check your inbox.')
+    } catch (err) {
+      toast.error(err.message)
+    }
+    setLoading(false)
+  }
 
   async function submit(e) {
     e.preventDefault()
@@ -190,6 +206,16 @@ export default function AuthPage() {
                 {showPass ? <EyeOff size={16} /> : <Eye size={16} />}
               </button>
             </div>
+
+            {mode === 'login' && (
+              <button
+                type="button"
+                onClick={resetPassword}
+                className="text-xs text-sky-400 hover:text-sky-300 transition -mt-2"
+              >
+                Forgot password?
+              </button>
+            )}
 
             {/* Owner code field */}
             {mode === 'signup' && role === 'owner' && (
